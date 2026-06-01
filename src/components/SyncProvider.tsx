@@ -24,7 +24,7 @@ interface SyncContextType {
 const SyncContext = createContext<SyncContextType>({
   status: 'no-backend',
   lastSync: '',
-  triggerRefresh: () => {},
+  triggerRefresh: () => { },
   refreshKey: 0,
 });
 
@@ -48,7 +48,7 @@ export default function SyncProvider({ children }: { children: ReactNode }) {
 
     setStatus('syncing');
     // Pull latest data from Supabase
-    pullAllFromSupabase().then(() => {
+    import('@/lib/store').then(m => m.pullFromSupabase()).then(() => {
       setStatus('synced');
       setLastSync(new Date().toLocaleTimeString('id-ID'));
       triggerRefresh();
@@ -65,26 +65,6 @@ export default function SyncProvider({ children }: { children: ReactNode }) {
 
   return (
     <SyncContext.Provider value={{ status, lastSync, triggerRefresh, refreshKey }}>
-      {/* Sync status bar - only shown when Supabase is configured */}
-      {hasSupabase && (
-        <div style={{
-          position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 999,
-          background: status === 'synced' ? '#1a7a3a' : status === 'syncing' ? '#9a7800' : '#cc4420',
-          borderTop: '2px solid #1a1a1a',
-          padding: '4px 16px',
-          display: 'flex', alignItems: 'center', gap: 10,
-          fontSize: 11, color: '#fffef9', fontFamily: "'Space Mono', monospace",
-        }}>
-          <div style={{
-            width: 6, height: 6, borderRadius: '50%',
-            background: status === 'synced' ? '#2dc653' : status === 'syncing' ? '#ffd60a' : '#ff6b35',
-            animation: status === 'syncing' ? 'pulse 1s infinite' : 'none',
-          }}/>
-          {status === 'synced' ? `✓ SYNCED — ${lastSync}` : status === 'syncing' ? 'Menyinkronkan data...' : '⚠ Koneksi terputus'}
-          <div style={{ marginLeft: 'auto', fontSize: 9, opacity: 0.7 }}>Tim Hore. CO · Real-time Sync</div>
-          <style>{`@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}`}</style>
-        </div>
-      )}
       {children}
     </SyncContext.Provider>
   );
